@@ -1,0 +1,174 @@
+"""Product Price Comparison & Sorting System
+Created for Sapna Yogi's DSA project.
+
+DSA concepts demonstrated:
+- Array: Python list of product dictionaries
+- Quick Sort: price ascending
+- Insertion Sort: price descending
+- Searching: linear search by product ID
+"""
+
+
+def display_products(products):
+    if not products:
+        print("\nNo products available.")
+        return
+
+    print("\n" + "-" * 72)
+    print(f"{'ID':<12}{'PRODUCT NAME':<30}{'PRICE (Rs.)':>15}")
+    print("-" * 72)
+    for product in products:
+        print(f"{product['id']:<12}{product['name']:<30}{product['price']:>15.2f}")
+    print("-" * 72)
+
+
+def add_product(products):
+    product_id = input("Enter product ID: ").strip()
+    if not product_id:
+        print("Product ID cannot be empty.")
+        return
+
+    if search_product(products, product_id, show_message=False) is not None:
+        print("This product ID already exists. Use a unique ID.")
+        return
+
+    name = input("Enter product name: ").strip()
+    if not name:
+        print("Product name cannot be empty.")
+        return
+
+    try:
+        price = float(input("Enter product price (Rs.): "))
+        if price < 0:
+            print("Price cannot be negative.")
+            return
+    except ValueError:
+        print("Invalid price. Please enter a number.")
+        return
+
+    products.append({"id": product_id, "name": name, "price": price})
+    print("Product added successfully!")
+
+
+def quick_sort(products):
+    """Sort products by price in ascending order using Quick Sort."""
+    if len(products) <= 1:
+        return products[:]
+
+    pivot = products[len(products) // 2]["price"]
+    lower = [p for p in products if p["price"] < pivot]
+    equal = [p for p in products if p["price"] == pivot]
+    higher = [p for p in products if p["price"] > pivot]
+
+    return quick_sort(lower) + equal + quick_sort(higher)
+
+
+def insertion_sort_descending(products):
+    """Sort products by price in descending order using Insertion Sort."""
+    result = products[:]
+    for i in range(1, len(result)):
+        current = result[i]
+        j = i - 1
+        while j >= 0 and result[j]["price"] < current["price"]:
+            result[j + 1] = result[j]
+            j -= 1
+        result[j + 1] = current
+    return result
+
+
+def search_product(products, product_id, show_message=True):
+    """Linear search for a product by its ID."""
+    for product in products:
+        if product["id"].lower() == product_id.lower():
+            if show_message:
+                print("\nProduct found:")
+                display_products([product])
+            return product
+
+    if show_message:
+        print("Product not found.")
+    return None
+
+
+def compare_products(products):
+    if len(products) < 2:
+        print("Add at least two products before comparing prices.")
+        return
+
+    first_id = input("Enter first product ID: ").strip()
+    second_id = input("Enter second product ID: ").strip()
+
+    first = search_product(products, first_id, show_message=False)
+    second = search_product(products, second_id, show_message=False)
+
+    if first is None or second is None:
+        print("One or both product IDs were not found.")
+        return
+    if first["id"].lower() == second["id"].lower():
+        print("Please enter two different product IDs.")
+        return
+
+    print(f"\n{first['name']}: Rs. {first['price']:.2f}")
+    print(f"{second['name']}: Rs. {second['price']:.2f}")
+
+    if first["price"] < second["price"]:
+        print(f"{first['name']} is cheaper by Rs. {second['price'] - first['price']:.2f}.")
+    elif second["price"] < first["price"]:
+        print(f"{second['name']} is cheaper by Rs. {first['price'] - second['price']:.2f}.")
+    else:
+        print("Both products have the same price.")
+
+
+def load_sample_products():
+    """Small sample dataset so the program can be tested immediately."""
+    return [
+        {"id": "P101", "name": "Wireless Mouse", "price": 599.00},
+        {"id": "P102", "name": "Keyboard", "price": 899.00},
+        {"id": "P103", "name": "USB Drive 32GB", "price": 450.00},
+    ]
+
+
+def main():
+    products = load_sample_products()
+
+    while True:
+        print("\n" + "=" * 48)
+        print("       PRODUCT PRICE COMPARISON SYSTEM")
+        print("              Developed by Sapna Yogi")
+        print("=" * 48)
+        print("1. Add Product")
+        print("2. Display All Products")
+        print("3. Sort Price: Low to High (Quick Sort)")
+        print("4. Sort Price: High to Low (Insertion Sort)")
+        print("5. Search Product by ID")
+        print("6. Compare Prices of Two Products")
+        print("7. Exit")
+
+        choice = input("\nEnter your choice (1-7): ").strip()
+
+        if choice == "1":
+            add_product(products)
+        elif choice == "2":
+            display_products(products)
+        elif choice == "3":
+            products = quick_sort(products)
+            print("Products sorted from lowest to highest price using Quick Sort.")
+            display_products(products)
+        elif choice == "4":
+            products = insertion_sort_descending(products)
+            print("Products sorted from highest to lowest price using Insertion Sort.")
+            display_products(products)
+        elif choice == "5":
+            product_id = input("Enter product ID to search: ").strip()
+            search_product(products, product_id)
+        elif choice == "6":
+            compare_products(products)
+        elif choice == "7":
+            print("Thank you for using the Product Price Comparison System!")
+            break
+        else:
+            print("Invalid choice. Please select a number from 1 to 7.")
+
+
+if __name__ == "__main__":
+    main()
